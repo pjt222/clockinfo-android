@@ -76,6 +76,7 @@ res/drawable/ic_launcher_*.xml               icon layers (vector)
 res/mipmap-anydpi-v26/ic_launcher.xml        adaptive launcher icon
 build.sh                                     build pipeline: aapt2 → javac → d8 → zipalign → apksigner
 setup-termux.sh                              one-time toolchain installer for Termux
+tools/viridis-colors.R                       optional: reproduces the viridis accent colours in R
 licenses/JetBrainsMono-OFL.txt               font license (SIL Open Font License 1.1)
 docs/                                        documentation and images (docs/img/icon.svg = icon source)
 ```
@@ -88,8 +89,9 @@ docs/                                        documentation and images (docs/img/
   ([licenses/JetBrainsMono-OFL.txt](licenses/JetBrainsMono-OFL.txt)).
 - Colours: **viridis** colour map by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing,
   created for [matplotlib](https://matplotlib.org) ([BIDS/colormap](https://github.com/BIDS/colormap)) –
-  CC0 / public domain. Values are taken from matplotlib's 256-step table. In R it is available
-  through the [viridis / viridisLite](https://sjmgarnier.github.io/viridis/) packages by Simon Garnier et al.
+  CC0 / public domain. The app's five accents equal R's `viridisLite::viridis(5, begin = 0.55)`
+  ([viridis / viridisLite](https://sjmgarnier.github.io/viridis/) by Simon Garnier et al.), see
+  [tools/viridis-colors.R](tools/viridis-colors.R).
 
 ## License
 

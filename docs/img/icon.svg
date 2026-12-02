@@ -7,9 +7,9 @@
     <circle cx="38" cy="80" r=".8" fill="#fff" fill-opacity=".19"/>
     <circle cx="48" cy="58" r="19" fill="none" stroke="#E8ECF8" stroke-width="3.5"/>
     <path d="M48,42.5v2.5" stroke="#1E9C89" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M63.5,58h-2.5" stroke="#2FB47C" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M48,73.5v-2.5" stroke="#5CC863" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M32.5,58h2.5" stroke="#ADDC30" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M63.5,58h-2.5" stroke="#34B679" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M48,73.5v-2.5" stroke="#6BCD5A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M32.5,58h2.5" stroke="#B3DD2C" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M48,58L39.5,53" stroke="#E8ECF8" stroke-width="3" stroke-linecap="round"/>
     <path d="M48,58L56.5,65.5" stroke="#E8ECF8" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="48" cy="58" r="2.4" fill="#FDE725"/>

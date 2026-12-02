@@ -52,14 +52,14 @@ public class MainActivity extends Activity {
     // Palette (matches the app icon)
     private static final int BG = Color.rgb(16, 18, 28);
     private static final int CARD = Color.rgb(27, 31, 50);
-    // Card titles: viridis (colour-blind friendly, perceptually uniform), sampled from
-    // t = 0.55 to 1.0 only - the darker half is below 4.5:1 contrast on the dark cards.
-    // Exact values from matplotlib's 256-entry viridis table (index = round(t * 255)).
-    private static final int VIRIDIS_55 = 0xFF1E9C89;  // teal          4.8:1
-    private static final int VIRIDIS_65 = 0xFF2FB47C;  // blue-green    6.2:1
-    private static final int VIRIDIS_75 = 0xFF5CC863;  // green         7.7:1
-    private static final int VIRIDIS_88 = 0xFFADDC30;  // yellow-green 10.1:1
-    private static final int VIRIDIS_100 = 0xFFFDE725; // yellow       12.9:1
+    // Card titles: viridis (colour-blind friendly, perceptually uniform), five evenly spaced
+    // colours from t = 0.55 to 1.0 - the darker half is below 4.5:1 contrast on the dark cards.
+    // Computed once with viridisLite::viridis(5, begin = 0.55) - see tools/viridis-colors.R.
+    private static final int VIRIDIS_1 = 0xFF1E9C89;  // Calendar week  4.8:1
+    private static final int VIRIDIS_2 = 0xFF34B679;  // Time zone      6.3:1
+    private static final int VIRIDIS_3 = 0xFF6BCD5A;  // Moon           8.2:1
+    private static final int VIRIDIS_4 = 0xFFB3DD2C;  // Sun           10.3:1
+    private static final int VIRIDIS_5 = 0xFFFDE725;  // Location      12.9:1
     private static final int VALUE = Color.rgb(240, 242, 250);
     private static final int SUB = Color.rgb(170, 178, 205);
 
@@ -156,15 +156,15 @@ public class MainActivity extends Activity {
 
         LinearLayout row1 = row(cards);
         geoStatus = getString(R.string.geo_waiting);
-        LinearLayout weekCard = card(row1, getString(R.string.label_week), VIRIDIS_55);
+        LinearLayout weekCard = card(row1, getString(R.string.label_week), VIRIDIS_1);
         weekValue = cardValue(weekCard, 1);
         weekSub = cardSub(weekCard, 2);
-        LinearLayout zoneCard = card(row1, getString(R.string.label_zone), VIRIDIS_65);
+        LinearLayout zoneCard = card(row1, getString(R.string.label_zone), VIRIDIS_2);
         zoneValue = cardValue(zoneCard, 1);
         zoneSub = cardSub(zoneCard, 2);
 
         LinearLayout row2 = row(cards);
-        LinearLayout moonCard = card(row2, getString(R.string.label_moon), VIRIDIS_75);
+        LinearLayout moonCard = card(row2, getString(R.string.label_moon), VIRIDIS_3);
         LinearLayout moonRow = new LinearLayout(this);
         moonRow.setOrientation(LinearLayout.HORIZONTAL);
         moonRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -185,12 +185,12 @@ public class MainActivity extends Activity {
         moonValue.setAutoSizeTextTypeUniformWithConfiguration(8, 40, 1, TypedValue.COMPLEX_UNIT_SP);
         moonRow.addView(moonValue, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         moonSub = cardSub(moonCard, 2);
-        LinearLayout sunCard = card(row2, getString(R.string.label_sun), VIRIDIS_88);
+        LinearLayout sunCard = card(row2, getString(R.string.label_sun), VIRIDIS_4);
         sunValue = cardValue(sunCard, 1);
         sunSub = cardSub(sunCard, 3);
 
         LinearLayout row3 = row(cards);
-        LinearLayout placeCard = card(row3, getString(R.string.label_location), VIRIDIS_100);
+        LinearLayout placeCard = card(row3, getString(R.string.label_location), VIRIDIS_5);
         placeValue = cardValue(placeCard, 1);
         placeSub = cardSub(placeCard, 3);
         locationCard = placeCard;

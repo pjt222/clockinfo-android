@@ -53,10 +53,15 @@ in reading order:
 | Card | viridis t | Colour | Contrast on card |
 |---|---|---|---|
 | Calendar week | 0.55 | `#1E9C89` | 4.8:1 |
-| Time zone | 0.65 | `#2FB47C` | 6.2:1 |
-| Moon | 0.75 | `#5CC863` | 7.7:1 |
-| Sun | 0.88 | `#ADDC30` | 10.1:1 |
+| Time zone | 0.6625 | `#34B679` | 6.3:1 |
+| Moon | 0.775 | `#6BCD5A` | 8.2:1 |
+| Sun | 0.8875 | `#B3DD2C` | 10.3:1 |
 | Location | 1.00 | `#FDE725` | 12.9:1 |
+
+The five colours are evenly spaced and identical to R's
+`viridisLite::viridis(5, begin = 0.55)`. They were computed once and are hard-coded in the
+app; [`tools/viridis-colors.R`](../tools/viridis-colors.R) reproduces them, checks the
+contrast and prints the Java constants (optional – needs R and `viridisLite`).
 
 Only t ≥ 0.55 is used: the darker half of viridis (purple/blue) reaches at most 3.2:1 on the
 dark cards, below the WCAG minimum of 4.5:1 for small text. Colour is decorative only –
@@ -251,6 +256,7 @@ Verified against published tables (±1 min):
 | 1.5 | Monospaced font (JetBrains Mono); viridis card titles; landscape clock vertically centred; countdowns under an hour shown as `24 min` |
 | 1.6 | Tap the clock: normal → clock mode → night mode, with burn-in protection; icon in viridis (yellow moon, viridis hour ticks) |
 | 1.6.1 | Viridis colours taken exactly from matplotlib's table (were off by up to 4/255); complete viridis credit |
+| 1.6.2 | Viridis accents evenly spaced, identical to R's `viridisLite::viridis(5, begin = 0.55)`; `tools/viridis-colors.R` |
 
 ## Icon
 
@@ -259,7 +265,7 @@ Adaptive launcher icon made only of vector drawables (no PNGs needed, sharp at e
 - `res/drawable/ic_launcher_background.xml` – deep indigo `#1A1F3A` with faint stars
 - `res/drawable/ic_launcher_foreground.xml` – clock face (`#E8ECF8`) with a crescent moon in
   viridis yellow (`#FDE725`) in front; the four hour ticks use the same viridis steps as the card
-  titles, clockwise from 12: `#1E9C89`, `#2FB47C`, `#5CC863`, `#ADDC30`
+  titles, clockwise from 12: `#1E9C89`, `#34B679`, `#6BCD5A`, `#B3DD2C`
 - `res/mipmap-anydpi-v26/ic_launcher.xml` – combines both; the launcher applies its own shape mask
 - `docs/img/icon.svg` – same design as SVG; `docs/img/icon.png` rendered with `rsvg-convert -w 512 icon.svg -o icon.png`
 
