@@ -1,0 +1,6 @@
+build/
+*.apk
+*.idsig
+# Signing keys must never be published
+*.keystore
+*.jks
