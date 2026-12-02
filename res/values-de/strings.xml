@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_week">Kalenderwoche</string>
+    <string name="label_zone">Zeitzone</string>
+    <string name="label_moon">Mond</string>
+    <string name="label_sun">Sonne</string>
+    <string name="label_location">Standort</string>
+
+    <string name="dst">Sommerzeit</string>
+
+    <string-array name="moon_phases">
+        <item>Neumond</item>
+        <item>Zunehmende Sichel</item>
+        <item>Erstes Viertel</item>
+        <item>Zunehmender Mond</item>
+        <item>Vollmond</item>
+        <item>Abnehmender Mond</item>
+        <item>Letztes Viertel</item>
+        <item>Abnehmende Sichel</item>
+    </string-array>
+    <string name="moon_day">Tag %1$s von %2$s</string>
+    <string name="moon_description">%1$s, %2$d Prozent beleuchtet</string>
+
+    <string name="sun_daylight">Tageslicht %1$d h %2$d min</string>
+    <string name="sun_twilight">Dämmerung %1$s–%2$s</string>
+    <string name="sun_rise_in">Aufgang in %1$s</string>
+    <string name="sun_set_in">Untergang in %1$s</string>
+    <string name="sun_tomorrow">Morgen ↑%1$s</string>
+    <string name="sun_polar_night">Polarnacht</string>
+    <string name="sun_midnight_sun">Mitternachtssonne</string>
+    <string name="sun_noon">Höchststand %1$s</string>
+    <string name="sun_needs_location">Standort benötigt</string>
+    <string name="duration">%1$d h %2$d min</string>
+
+    <string name="geo_off">Standort aus</string>
+    <string name="geo_waiting">Warte auf Standortfreigabe…</string>
+    <string name="geo_searching">Suche Standort…</string>
+    <string name="geo_disabled">Standort ist in den Systemeinstellungen ausgeschaltet</string>
+    <string name="geo_tap_to_allow">Hier tippen, um den Standort zu erlauben</string>
+    <string name="geo_altitude">%1$s m Höhe</string>
+    <string name="age_now">gerade eben</string>
+    <string name="age_seconds">vor %1$d s</string>
+    <string name="age_minutes">vor %1$d min</string>
+    <string name="age_hours">vor %1$d h</string>
+</resources>

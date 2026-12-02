@@ -1,18 +1,43 @@
 # ClockInfo – app documentation
 
-## Screen overview
+## Screen layout
 
-The app is a single scrolling screen (dark theme) with these sections, refreshed every second:
+One **fullscreen** screen (status and navigation bars hidden – swipe from an edge to show them
+briefly), dark theme, refreshed every second. **No scrolling:** the layout divides the screen
+height by weights and every text auto-sizes to fit its box, so it adapts to any screen size.
+The camera cutout is kept free.
 
-| Section | Example | Notes |
+```
+Portrait                         Landscape
+┌──────────────────────┐         ┌──────────────┬────────────────┐
+│       13:49:29         │         │              │ [Week ] [Zone ]  │
+│  Wednesday, 2 Dec 2026  │         │   13:49:29   │ [Moon ] [Sun  ]  │
+│ [Week      ] [Zone    ] │         │  date        │ [Location     ]  │
+│ [Moon      ] [Sun     ] │         └──────────────┴────────────────┘
+│ [Location             ] │
+└──────────────────────┘
+```
+
+| Card | Large | Small |
 |---|---|---|
-| Time | `14:32:07` | 24-hour clock |
-| Date | `Tuesday, December 1, 2026` (English) / `Dienstag, 1. Dezember 2026` (German) | Full date in the device language |
-| Calendar week | `KW 49 / 2026` | ISO 8601 week + week-based year |
-| Time zone | `Europe/Berlin` / `Central European Standard Time` (English) or `Mitteleuropäische Normalzeit` (German) / `UTC+01:00` | `(DST)` is added while daylight-saving time is active |
-| Moon phase | 🌔 `Waxing Gibbous` · `78% illuminated · day 10.2 of 29.5` | |
-| Location | `52.52000, 13.40500` · `52°31'12.0"N 13°24'18.0"E` · altitude · accuracy · source · age | Address below |
-| Sun | `☀↑ 07:54  ☀↓ 15:56` · day length · solar noon · civil twilight · countdown | Needs location |
+| Clock | `13:49:29` (fixed-width digits, no jitter) | Full date in the device language |
+| Calendar week | `49` | Week-based year · Monday–Sunday range (`30 Nov – 6 Dec`) |
+| Time zone | `UTC+01:00` | Zone ID (`Europe/Berlin`) · abbreviation (`CET` / `MEZ`) · DST flag |
+| Moon | Rendered moon + `45%` | Phase name · `Day 22.6 of 29.5` |
+| Sunrise · Sunset | `↑07:54  ↓15:56` | Daylight · civil twilight · countdown to sunrise/sunset, or tomorrow's sunrise after dark |
+| Location | Place name (`Berlin, Germany`) | Street · postcode · coordinates · accuracy · altitude · source and age of the fix |
+
+Card titles are gold (`#FFC857`, as in the icon) on dark cards (`#1B1F32`).
+
+## Languages
+
+All texts are Android string resources, so the app follows the device language:
+
+- `res/values/strings.xml` – English (default for every other language)
+- `res/values-de/strings.xml` – German (`Kalenderwoche`, `Zeitzone`, `Mond`, `Sonne`, `Standort`, …)
+
+Dates, month names, time-zone abbreviations and decimal separators are formatted with the
+device locale. Another language = one more `res/values-xx/strings.xml`.
 
 ## Permissions & privacy
 
@@ -21,6 +46,8 @@ The app is a single scrolling screen (dark theme) with these sections, refreshed
 | `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Location and sun sections |
 
 - Asked on first start. If denied, everything except Location and Sun still works.
+  Tapping the Location card asks again – or opens the app's system settings if Android no
+  longer shows the dialog ("don't ask again").
 - If only *approximate* location is granted (Android 12+), the position is intentionally
   blurred by Android by up to ~2–3 km. Enable *Use precise location* for exact values.
 - Location is only requested **while the app is in the foreground** (updates stop in `onPause`).
@@ -48,12 +75,39 @@ Simple mean-synodic-month model:
 ```
 age  = (now − 2000-01-06 18:14 UTC) mod 29.530588853 days     # days since new moon
 illumination = (1 − cos(2π · age / 29.530588853)) / 2
-phase index  = round(age / 29.53 · 8) mod 8   → 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘
+phase index  = round(age / 29.53 · 8) mod 8   → New Moon … Waning Crescent
 ```
 
 Accuracy: the real lunar cycle varies by up to ~±0.7 days around the mean, so phase
 boundaries (e.g. exact full moon) can be off by up to about a day. Good enough for a
 glanceable display; not for astronomy.
+
+### Moon rendering
+
+![Moon phases as rendered by the app](img/moon-phases.png)
+
+[`MoonView`](../src/com/example/clockinfo/MoonView.java) draws the moon as a sphere instead of
+using a picture or emoji:
+
+1. **Surface:** NASA's LRO colour map (`res/drawable-nodpi/moon_map.jpg`, 1024×512,
+   equirectangular, centred on 0° longitude = the side facing Earth).
+2. **Projection:** each pixel of the disc is a point on the sphere (orthographic view);
+   its selenographic latitude/longitude picks the colour from the map.
+3. **Lighting:** the sun direction follows the phase angle θ = 2π · age / synodic month
+   (new moon = lit from behind, full moon = lit from the front, waxing = lit on the right).
+   Brightness uses the **Lommel-Seeliger** law `2·μ₀/(μ₀+μ)` (μ₀ = cos incidence,
+   μ = cos emission) – that is why a real full moon looks evenly bright instead of like a
+   shaded ball. The terminator is softened slightly, and a faint **earthshine** keeps the
+   dark side just visible.
+4. **Hemisphere:** south of the equator (known from the location) the image is rotated
+   180°, as the moon appears there.
+5. **Cost:** ~20–40 ms per render; it is only re-rendered when the phase changes visibly
+   (about every 30 minutes) or the size changes.
+
+Not modelled: libration (the slight wobble that shows a bit more of the edge) and the
+tilt of the terminator through the night.
+
+Map credit: NASA's Scientific Visualization Studio, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) – public domain.
 
 ### Location
 
@@ -112,17 +166,21 @@ Verified against published tables (±1 min):
 
 ## Code structure
 
-Everything lives in [`MainActivity.java`](../src/com/example/clockinfo/MainActivity.java):
+[`MainActivity.java`](../src/com/example/clockinfo/MainActivity.java):
 
 | Part | Methods |
 |---|---|
-| UI construction | `onCreate`, `text`, `label`, `spacer`, `dp` |
-| 1-second refresh loop | `tick` (Runnable aligned to full seconds), `update` |
+| Layout (built in code) | `onCreate`, `row`, `card`, `cardValue`, `cardSub`, `autoText`, `dp` |
+| Fullscreen | `enterFullscreen`, `onWindowFocusChanged`, window-insets listener (camera cutout) |
+| 1-second refresh loop | `tick` (aligned to full seconds), `update`, `set` (only changes text when it differs) |
 | Lifecycle | `onResume` (start tick + location), `onPause` (stop both) |
 | Moon | `moonAge` |
-| Location | `startLocation`, `onNewLocation`, `onRequestPermissionsResult`, `updateGeo`, `dms`, `formatAge` |
-| Address | `reverseGeocode`, `postAddress`, `postAddressText` |
+| Location | `startLocation`, `onNewLocation`, `onRequestPermissionsResult`, `onLocationCardTapped`, `updateLocationAndSun`, `coordText`, `formatAge` |
+| Address | `reverseGeocode`, `postAddress` |
 | Sun | `sunTimes`, `updateSun`, `fmtTime`, `fmtDur` |
+
+[`MoonView.java`](../src/com/example/clockinfo/MoonView.java): `setPhase`, `onMeasure` (square),
+`onDraw`, `render` (see [Moon rendering](#moon-rendering)).
 
 ## Version history
 
@@ -132,6 +190,7 @@ Everything lives in [`MainActivity.java`](../src/com/example/clockinfo/MainActiv
 | 1.1 | Location: coordinates, altitude, accuracy, address |
 | 1.2 | Fused location provider; sun section (sunrise/sunset, day length, solar noon, twilight) |
 | 1.3 | App icon |
+| 1.4 | UX/UI redesign: fullscreen, everything on one screen (cards, auto-sizing text), landscape layout; realistic rendered moon; English + German; week range, tomorrow's sunrise, tap-to-allow location |
 
 ## Icon
 
@@ -146,7 +205,7 @@ All elements stay inside the 66 dp safe zone, so nothing is clipped by circular 
 
 ## Ideas
 
-- German / localized labels
-- Moonrise / moonset, more accurate moon model
+- Moonrise / moonset, more accurate moon model (libration, terminator tilt)
+- Keep the screen on (bedside / desk clock mode)
 - Home-screen widget
 - Light theme / theme following the system

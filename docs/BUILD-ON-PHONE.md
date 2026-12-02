@@ -83,7 +83,7 @@ Use a different location by setting `ANDROID_JAR=/path/to/android.jar` when runn
 ./build.sh
 ```
 
-Output: `ClockInfo.apk` (~20 KB). A build takes ~30–60 s on a phone.
+Output: `ClockInfo.apk` (~165 KB, mostly the moon map). A build takes ~30–60 s on a phone.
 
 On the first build a signing key `debug.keystore` is created (password `android`).
 **Keep this file** – see [Updating](#5-updating-the-app). It is excluded from git on purpose.

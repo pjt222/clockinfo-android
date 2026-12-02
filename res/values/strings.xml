@@ -1,2 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">ClockInfo</string></resources>
+<resources>
+    <string name="app_name">ClockInfo</string>
+
+    <string name="label_week">Calendar week</string>
+    <string name="label_zone">Time zone</string>
+    <string name="label_moon">Moon</string>
+    <string name="label_sun">Sunrise · Sunset</string>
+    <string name="label_location">Location</string>
+
+    <string name="dst">DST</string>
+
+    <string-array name="moon_phases">
+        <item>New Moon</item>
+        <item>Waxing Crescent</item>
+        <item>First Quarter</item>
+        <item>Waxing Gibbous</item>
+        <item>Full Moon</item>
+        <item>Waning Gibbous</item>
+        <item>Last Quarter</item>
+        <item>Waning Crescent</item>
+    </string-array>
+    <string name="moon_day">Day %1$s of %2$s</string>
+    <string name="moon_description">%1$s, %2$d percent illuminated</string>
+
+    <string name="sun_daylight">Daylight %1$d h %2$d min</string>
+    <string name="sun_twilight">Twilight %1$s–%2$s</string>
+    <string name="sun_rise_in">Sunrise in %1$s</string>
+    <string name="sun_set_in">Sunset in %1$s</string>
+    <string name="sun_tomorrow">Tomorrow ↑%1$s</string>
+    <string name="sun_polar_night">Polar night</string>
+    <string name="sun_midnight_sun">Midnight sun</string>
+    <string name="sun_noon">Solar noon %1$s</string>
+    <string name="sun_needs_location">Needs location</string>
+    <string name="duration">%1$d h %2$d min</string>
+
+    <string name="geo_off">Location off</string>
+    <string name="geo_waiting">Waiting for location permission…</string>
+    <string name="geo_searching">Searching for location…</string>
+    <string name="geo_disabled">Location is turned off in system settings</string>
+    <string name="geo_tap_to_allow">Tap here to allow location</string>
+    <string name="geo_altitude">%1$s m alt.</string>
+    <string name="age_now">just now</string>
+    <string name="age_seconds">%1$d s ago</string>
+    <string name="age_minutes">%1$d min ago</string>
+    <string name="age_hours">%1$d h ago</string>
+</resources>

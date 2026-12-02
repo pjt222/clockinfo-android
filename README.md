@@ -2,14 +2,19 @@
 
 # ClockInfo
 
-A small, dependency-free Android app that shows, at a glance:
+A small, dependency-free Android app that shows everything at a glance – **fullscreen, on one
+screen, no scrolling**:
 
-- **Time & date** – live, updated every second, date in the device language
-- **Calendar week** – ISO 8601 week number (e.g. `KW 49 / 2026`)
-- **Time zone** – zone ID, localized name, UTC offset, daylight-saving flag
-- **Moon phase** – emoji, phase name, % illuminated, day of the lunar cycle
-- **Location** – coordinates (decimal + degrees/minutes/seconds), altitude, accuracy, fix source and age, street address
-- **Sun** – sunrise, sunset, day length, solar noon, civil twilight, countdown to next sunrise/sunset
+- **Time & date** – large live clock, date in the device language
+- **Calendar week** – ISO 8601 week number with year and Monday–Sunday range
+- **Time zone** – UTC offset, zone ID, abbreviation, daylight-saving flag
+- **Moon** – a **realistic rendered moon** (NASA lunar map, lit for the current phase), % illuminated, phase name, day of the cycle
+- **Sun** – sunrise and sunset, daylight, civil twilight, countdown, tomorrow's sunrise after dark
+- **Location** – place name, street, coordinates, accuracy, altitude, fix source and age
+
+English and German (follows the device language). Portrait and landscape.
+
+<p align="center"><img src="docs/img/moon-phases.png" alt="Moon phases as rendered by the app"></p>
 
 The whole app was **written, built, signed and installed on the phone itself**, inside
 [Termux](https://termux.dev) – no PC, no Android Studio, no Gradle.
@@ -25,16 +30,23 @@ The whole app was **written, built, signed and installed on the phone itself**, 
 | Package | `com.example.clockinfo` |
 | Min. Android | 8.0 (API 26) |
 | Target | Android 15 (API 35) – tested on Android 16 (Samsung) |
-| Size | ~20 KB |
+| Size | ~165 KB (of which 139 KB is the moon map) |
+| Languages | English, German |
 | Permissions | Location (optional – everything else works without it) |
 | Network | Only for the address lookup (via Android's built-in Geocoder) |
 
 ## Documentation
 
 - **[docs/BUILD-ON-PHONE.md](docs/BUILD-ON-PHONE.md)** – how to set up the toolchain in Termux, build the APK and install it (including the Samsung *Auto Blocker* / Play Protect hurdles)
-- **[docs/APP.md](docs/APP.md)** – what the app shows, how each value is calculated, accuracy notes, code structure
+- **[docs/APP.md](docs/APP.md)** – screen layout, how each value is calculated, the moon renderer, accuracy notes, code structure, version history
 
-## Quick start (Termux on Android)
+## Quick start
+
+**Just install:** download the APK from the [Releases](../../releases) page, open it and allow the
+install (Samsung: temporarily switch off *Auto Blocker* first – see the
+[install guide](docs/BUILD-ON-PHONE.md#4-install-the-apk)).
+
+**Build it yourself on the phone (Termux):**
 
 ```bash
 pkg install git
@@ -46,23 +58,28 @@ cp ClockInfo.apk /storage/emulated/0/Download/   # needs `termux-setup-storage` 
 ```
 
 Then open **My Files → Download → ClockInfo.apk** and tap *Install*.
-See [docs/BUILD-ON-PHONE.md](docs/BUILD-ON-PHONE.md#4-install-the-apk) for details.
-
-Prebuilt APKs are attached to the [Releases](../../releases) page.
 
 ## Project layout
 
 ```
-AndroidManifest.xml                         app manifest (permissions, launcher activity)
-res/values/strings.xml                      app name
-res/drawable/ic_launcher_*.xml              icon layers (vector)
-res/mipmap-anydpi-v26/ic_launcher.xml       adaptive launcher icon
-src/com/example/clockinfo/MainActivity.java the entire app (UI built in code)
-build.sh                                    build pipeline: aapt2 → javac → d8 → zipalign → apksigner
-setup-termux.sh                             one-time toolchain installer for Termux
-docs/                                       documentation (docs/img/icon.svg = icon source)
+AndroidManifest.xml                          app manifest (permissions, launcher activity)
+src/com/example/clockinfo/MainActivity.java  UI (built in code), clock, week, zone, sun, location
+src/com/example/clockinfo/MoonView.java      realistic moon renderer
+res/values/strings.xml                       English texts (default)
+res/values-de/strings.xml                    German texts
+res/drawable-nodpi/moon_map.jpg              NASA lunar colour map (1024×512)
+res/drawable/ic_launcher_*.xml               icon layers (vector)
+res/mipmap-anydpi-v26/ic_launcher.xml        adaptive launcher icon
+build.sh                                     build pipeline: aapt2 → javac → d8 → zipalign → apksigner
+setup-termux.sh                              one-time toolchain installer for Termux
+docs/                                        documentation and images (docs/img/icon.svg = icon source)
 ```
+
+## Credits
+
+- Moon surface map: **NASA's Scientific Visualization Studio**, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)
+  (Lunar Reconnaissance Orbiter Camera colour map) – public domain.
 
 ## License
 
-MIT – see [LICENSE](LICENSE).
+MIT – see [LICENSE](LICENSE). The NASA moon map is public domain and not covered by the MIT license.
