@@ -52,7 +52,13 @@ public class MainActivity extends Activity {
     // Palette (matches the app icon)
     private static final int BG = Color.rgb(16, 18, 28);
     private static final int CARD = Color.rgb(27, 31, 50);
-    private static final int LABEL = Color.rgb(255, 200, 87);      // icon gold
+    // Card titles: viridis (colour-blind friendly, perceptually uniform), sampled from
+    // t = 0.55 to 1.0 only - the darker half is below 4.5:1 contrast on the dark cards.
+    private static final int VIRIDIS_55 = 0xFF1FA088;  // teal          5.0:1
+    private static final int VIRIDIS_65 = 0xFF2FB47C;  // blue-green    6.2:1
+    private static final int VIRIDIS_75 = 0xFF5EC962;  // green         7.8:1
+    private static final int VIRIDIS_88 = 0xFFAEDC30;  // yellow-green ~10:1
+    private static final int VIRIDIS_100 = 0xFFFDE725; // yellow       12.9:1
     private static final int VALUE = Color.rgb(240, 242, 250);
     private static final int SUB = Color.rgb(170, 178, 205);
 
@@ -63,6 +69,7 @@ public class MainActivity extends Activity {
     private TextView moonValue, moonSub, sunValue, sunSub;
     private TextView placeValue, placeSub;
     private MoonView moonView;
+    private Typeface mono;   // JetBrains Mono (variable font, SIL OFL 1.1)
     private View locationCard;
 
     private LocationManager lm;
@@ -96,6 +103,7 @@ public class MainActivity extends Activity {
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
+        mono = getResources().getFont(R.font.jetbrains_mono);
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
 
         LinearLayout root = new LinearLayout(this);
@@ -124,7 +132,7 @@ public class MainActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setGravity(Gravity.CENTER);
         time = autoText(hero, 3f, VALUE, 1, 120);
-        time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        font(time, 250);   // thin/light clock
         time.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);   // hug the date below
         date = autoText(hero, 0.9f, SUB, 1, 26);
         date.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
@@ -136,15 +144,15 @@ public class MainActivity extends Activity {
 
         LinearLayout row1 = row(cards);
         geoStatus = getString(R.string.geo_waiting);
-        LinearLayout weekCard = card(row1, getString(R.string.label_week));
+        LinearLayout weekCard = card(row1, getString(R.string.label_week), VIRIDIS_55);
         weekValue = cardValue(weekCard, 1);
         weekSub = cardSub(weekCard, 2);
-        LinearLayout zoneCard = card(row1, getString(R.string.label_zone));
+        LinearLayout zoneCard = card(row1, getString(R.string.label_zone), VIRIDIS_65);
         zoneValue = cardValue(zoneCard, 1);
         zoneSub = cardSub(zoneCard, 2);
 
         LinearLayout row2 = row(cards);
-        LinearLayout moonCard = card(row2, getString(R.string.label_moon));
+        LinearLayout moonCard = card(row2, getString(R.string.label_moon), VIRIDIS_75);
         LinearLayout moonRow = new LinearLayout(this);
         moonRow.setOrientation(LinearLayout.HORIZONTAL);
         moonRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -160,24 +168,36 @@ public class MainActivity extends Activity {
         moonValue.setMaxLines(1);
         moonValue.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         moonValue.setIncludeFontPadding(false);
-        moonValue.setFontFeatureSettings("tnum");
-        moonValue.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        font(moonValue, 500);
         moonValue.setPadding(dp(10), 0, 0, 0);
         moonValue.setAutoSizeTextTypeUniformWithConfiguration(8, 40, 1, TypedValue.COMPLEX_UNIT_SP);
         moonRow.addView(moonValue, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         moonSub = cardSub(moonCard, 2);
-        LinearLayout sunCard = card(row2, getString(R.string.label_sun));
+        LinearLayout sunCard = card(row2, getString(R.string.label_sun), VIRIDIS_88);
         sunValue = cardValue(sunCard, 1);
         sunSub = cardSub(sunCard, 3);
 
         LinearLayout row3 = row(cards);
-        LinearLayout placeCard = card(row3, getString(R.string.label_location));
+        LinearLayout placeCard = card(row3, getString(R.string.label_location), VIRIDIS_100);
         placeValue = cardValue(placeCard, 1);
         placeSub = cardSub(placeCard, 3);
         locationCard = placeCard;
         placeCard.setOnClickListener(v -> onLocationCardTapped());
 
         if (landscape) {
+            // Clock + date as a compact block, vertically centred in the left half.
+            // The clock box height follows the width: 8 monospaced chars à 0.6 em, ~1.25 em line.
+            hero.setGravity(Gravity.CENTER);
+            time.setGravity(Gravity.CENTER);
+            time.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(100)));
+            date.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
+            hero.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) -> {
+                int h = Math.round((right - left) / (8 * 0.6f) * 1.25f);
+                if (h > 0 && time.getLayoutParams().height != h) {
+                    time.getLayoutParams().height = h;
+                    time.post(time::requestLayout);
+                }
+            });
             root.addView(hero, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.25f);
             lp.leftMargin = pad;
@@ -229,7 +249,7 @@ public class MainActivity extends Activity {
         return r;
     }
 
-    private LinearLayout card(LinearLayout row, String title) {
+    private LinearLayout card(LinearLayout row, String title, int accent) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(14), dp(10), dp(14), dp(10));
@@ -243,10 +263,10 @@ public class MainActivity extends Activity {
 
         TextView label = new TextView(this);
         label.setText(title.toUpperCase(Locale.getDefault()));
-        label.setTextColor(LABEL);
+        label.setTextColor(accent);
         label.setTextSize(11);
         label.setLetterSpacing(0.12f);
-        label.setTypeface(Typeface.DEFAULT_BOLD);
+        font(label, 700);
         label.setSingleLine(true);
         c.addView(label);
         return c;
@@ -254,7 +274,7 @@ public class MainActivity extends Activity {
 
     private TextView cardValue(LinearLayout card, int lines) {
         TextView tv = autoText(card, 1.2f, VALUE, lines, 44);
-        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        font(tv, 500);
         return tv;
     }
 
@@ -269,10 +289,16 @@ public class MainActivity extends Activity {
         tv.setMaxLines(maxLines);
         tv.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         tv.setIncludeFontPadding(false);
-        tv.setFontFeatureSettings("tnum"); // tabular digits: no jitter as seconds change
+        font(tv, 400);  // monospaced: digits never jitter as seconds change
         tv.setAutoSizeTextTypeUniformWithConfiguration(8, maxSp, 1, TypedValue.COMPLEX_UNIT_SP);
         parent.addView(tv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, weight));
         return tv;
+    }
+
+    /** Applies the monospaced font at the given weight (100–800) via its 'wght' axis. */
+    private void font(TextView tv, int weight) {
+        tv.setTypeface(mono);
+        tv.setFontVariationSettings("'wght' " + weight);
     }
 
     private static void set(TextView tv, CharSequence s) {
@@ -552,6 +578,7 @@ public class MainActivity extends Activity {
 
     private String fmtDur(long ms) {
         long m = ms / 60000;
+        if (m < 60) return getString(R.string.duration_min, (int) m);
         return getString(R.string.duration, (int) (m / 60), (int) (m % 60));
     }
 

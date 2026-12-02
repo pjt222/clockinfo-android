@@ -20,14 +20,47 @@ Portrait                         Landscape
 
 | Card | Large | Small |
 |---|---|---|
-| Clock | `13:49:29` (fixed-width digits, no jitter) | Full date in the device language |
+| Clock | `13:49:29` (monospaced, so the digits never jitter) | Full date in the device language |
 | Calendar week | `49` | Week-based year · Monday–Sunday range (`30 Nov – 6 Dec`) |
 | Time zone | `UTC+01:00` | Zone ID (`Europe/Berlin`) · abbreviation (`CET` / `MEZ`) · DST flag |
 | Moon | Rendered moon + `45%` | Phase name · `Day 22.6 of 29.5` |
 | Sunrise · Sunset | `↑07:54  ↓15:56` | Daylight · civil twilight · countdown to sunrise/sunset, or tomorrow's sunrise after dark |
 | Location | Place name (`Berlin, Germany`) | Street · postcode · coordinates · accuracy · altitude · source and age of the fix |
 
-Card titles are gold (`#FFC857`, as in the icon) on dark cards (`#1B1F32`).
+In landscape the clock and date form a compact block, vertically centred in the left half
+(the clock box height is derived from the width: 8 monospaced characters à 0.6 em).
+
+## Typography and colours
+
+**Font:** [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) everywhere – a
+monospaced font designed for screens (clear `0`/`O`, `1`/`l`/`I`). It is bundled as one
+**variable font** (`res/font/jetbrains_mono.ttf`); weights are set through its `wght` axis:
+
+| Text | Weight |
+|---|---|
+| Clock | 250 (thin) |
+| Details | 400 (regular) |
+| Card values | 500 (medium) |
+| Card titles | 700 (bold) |
+
+License: SIL Open Font License 1.1 – [`licenses/JetBrainsMono-OFL.txt`](../licenses/JetBrainsMono-OFL.txt).
+
+**Colours:** values are near-white (`#F0F2FA`), details grey-blue (`#AAB2CD`), cards dark
+navy (`#1B1F32`) on `#10121C`. The card titles use the **viridis** colour map –
+perceptually uniform and readable with common colour-vision deficiencies – as a gradient
+in reading order:
+
+| Card | viridis t | Colour | Contrast on card |
+|---|---|---|---|
+| Calendar week | 0.55 | `#1FA088` | 5.0:1 |
+| Time zone | 0.65 | `#2FB47C` | 6.2:1 |
+| Moon | 0.75 | `#5EC962` | 7.8:1 |
+| Sun | 0.88 | `#AEDC30` | ~10:1 |
+| Location | 1.00 | `#FDE725` | 12.9:1 |
+
+Only t ≥ 0.55 is used: the darker half of viridis (purple/blue) reaches at most 3.2:1 on the
+dark cards, below the WCAG minimum of 4.5:1 for small text. Colour is decorative only –
+every card is also identified by its title text.
 
 ## Languages
 
@@ -191,6 +224,7 @@ Verified against published tables (±1 min):
 | 1.2 | Fused location provider; sun section (sunrise/sunset, day length, solar noon, twilight) |
 | 1.3 | App icon |
 | 1.4 | UX/UI redesign: fullscreen, everything on one screen (cards, auto-sizing text), landscape layout; realistic rendered moon; English + German; week range, tomorrow's sunrise, tap-to-allow location |
+| 1.5 | Monospaced font (JetBrains Mono); viridis card titles; landscape clock vertically centred; countdowns under an hour shown as `24 min` |
 
 ## Icon
 

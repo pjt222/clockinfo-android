@@ -33,6 +33,7 @@
     <string name="sun_noon">Solar noon %1$s</string>
     <string name="sun_needs_location">Needs location</string>
     <string name="duration">%1$d h %2$d min</string>
+    <string name="duration_min">%1$d min</string>
 
     <string name="geo_off">Location off</string>
     <string name="geo_waiting">Waiting for location permission…</string>

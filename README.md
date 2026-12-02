@@ -12,7 +12,8 @@ screen, no scrolling**:
 - **Sun** – sunrise and sunset, daylight, civil twilight, countdown, tomorrow's sunrise after dark
 - **Location** – place name, street, coordinates, accuracy, altitude, fix source and age
 
-English and German (follows the device language). Portrait and landscape.
+English and German (follows the device language). Portrait and landscape. Calm, monospaced
+typography (JetBrains Mono) and colour-blind-friendly **viridis** accents.
 
 <p align="center"><img src="docs/img/moon-phases.png" alt="Moon phases as rendered by the app"></p>
 
@@ -30,7 +31,7 @@ The whole app was **written, built, signed and installed on the phone itself**, 
 | Package | `com.example.clockinfo` |
 | Min. Android | 8.0 (API 26) |
 | Target | Android 15 (API 35) – tested on Android 16 (Samsung) |
-| Size | ~165 KB (of which 139 KB is the moon map) |
+| Size | ~316 KB (moon map 139 KB, font 300 KB – compressed in the APK) |
 | Languages | English, German |
 | Permissions | Location (optional – everything else works without it) |
 | Network | Only for the address lookup (via Android's built-in Geocoder) |
@@ -68,10 +69,12 @@ src/com/example/clockinfo/MoonView.java      realistic moon renderer
 res/values/strings.xml                       English texts (default)
 res/values-de/strings.xml                    German texts
 res/drawable-nodpi/moon_map.jpg              NASA lunar colour map (1024×512)
+res/font/jetbrains_mono.ttf                  JetBrains Mono variable font (all weights in one file)
 res/drawable/ic_launcher_*.xml               icon layers (vector)
 res/mipmap-anydpi-v26/ic_launcher.xml        adaptive launcher icon
 build.sh                                     build pipeline: aapt2 → javac → d8 → zipalign → apksigner
 setup-termux.sh                              one-time toolchain installer for Termux
+licenses/JetBrainsMono-OFL.txt               font license (SIL Open Font License 1.1)
 docs/                                        documentation and images (docs/img/icon.svg = icon source)
 ```
 
@@ -79,7 +82,11 @@ docs/                                        documentation and images (docs/img/
 
 - Moon surface map: **NASA's Scientific Visualization Studio**, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)
   (Lunar Reconnaissance Orbiter Camera colour map) – public domain.
+- Font: **[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)** – SIL Open Font License 1.1
+  ([licenses/JetBrainsMono-OFL.txt](licenses/JetBrainsMono-OFL.txt)).
+- Colours: **viridis** colour map (Stéfan van der Walt & Nathaniel Smith, matplotlib).
 
 ## License
 
-MIT – see [LICENSE](LICENSE). The NASA moon map is public domain and not covered by the MIT license.
+MIT – see [LICENSE](LICENSE). Not covered by the MIT license: the NASA moon map (public domain)
+and the JetBrains Mono font (SIL OFL 1.1).

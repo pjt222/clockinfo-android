@@ -31,6 +31,7 @@
     <string name="sun_noon">Höchststand %1$s</string>
     <string name="sun_needs_location">Standort benötigt</string>
     <string name="duration">%1$d h %2$d min</string>
+    <string name="duration_min">%1$d min</string>
 
     <string name="geo_off">Standort aus</string>
     <string name="geo_waiting">Warte auf Standortfreigabe…</string>
