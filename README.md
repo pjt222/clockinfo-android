@@ -11,6 +11,8 @@ screen, no scrolling**:
 - **Moon** – a **realistic rendered moon** (NASA lunar map, lit for the current phase), % illuminated, phase name, day of the cycle
 - **Sun** – sunrise and sunset, daylight, civil twilight, countdown, tomorrow's sunrise after dark
 - **Location** – place name, street, coordinates, accuracy, altitude, fix source and age
+- **Desk & bedside clock** – tap the clock to cycle *normal → clock mode* (screen stays on)
+  *→ night mode* (screen stays on, dimmed), with OLED burn-in protection
 
 English and German (follows the device language). Portrait and landscape. Calm, monospaced
 typography (JetBrains Mono) and colour-blind-friendly **viridis** accents.

@@ -62,6 +62,28 @@ Only t ≥ 0.55 is used: the darker half of viridis (purple/blue) reaches at mos
 dark cards, below the WCAG minimum of 4.5:1 for small text. Colour is decorative only –
 every card is also identified by its title text.
 
+## Clock and night mode
+
+**Tap the clock** (or the date) to cycle through three display modes:
+
+| Mode | Screen | Use |
+|---|---|---|
+| Normal | Turns off as usual | Everyday use |
+| Clock mode | Stays on, normal brightness | Desk clock |
+| Night mode | Stays on, dimmed to the minimum | Bedside clock |
+
+- A short message confirms each mode (in the device language).
+- The mode is remembered (`SharedPreferences`, key `display_mode`) and restored on the next start.
+- **Burn-in protection:** in clock and night mode the whole layout shifts by a random
+  amount of up to ±3 dp once a minute – invisible in practice, but static OLED content
+  showing for hours can otherwise leave permanent ghost images.
+- Dimming uses the window's own brightness (`WindowManager.LayoutParams.screenBrightness`),
+  so it only applies while ClockInfo is in the foreground; the system brightness is untouched.
+- "Screen stays on" uses `FLAG_KEEP_SCREEN_ON` – no extra permission needed.
+
+Dimming is deliberately manual: an automatic "dim after sunset" variant was tried and
+dropped in favour of choosing the mode by tapping.
+
 ## Languages
 
 All texts are Android string resources, so the app follows the device language:
@@ -84,7 +106,8 @@ device locale. Another language = one more `res/values-xx/strings.xml`.
 - If only *approximate* location is granted (Android 12+), the position is intentionally
   blurred by Android by up to ~2–3 km. Enable *Use precise location* for exact values.
 - Location is only requested **while the app is in the foreground** (updates stop in `onPause`).
-- No data is stored or sent anywhere by the app. The only network use is the reverse
+- No personal data is stored or sent anywhere by the app (the only stored value is the
+  display mode, on the device). The only network use is the reverse
   address lookup through Android's system `Geocoder` (provided by Google Play services on most phones).
 - No internet permission is declared.
 
@@ -211,6 +234,7 @@ Verified against published tables (±1 min):
 | Location | `startLocation`, `onNewLocation`, `onRequestPermissionsResult`, `onLocationCardTapped`, `updateLocationAndSun`, `coordText`, `formatAge` |
 | Address | `reverseGeocode`, `postAddress` |
 | Sun | `sunTimes`, `updateSun`, `fmtTime`, `fmtDur` |
+| Clock / night mode | `setDisplayMode`, `updateClockMode` (burn-in shift) |
 
 [`MoonView.java`](../src/com/example/clockinfo/MoonView.java): `setPhase`, `onMeasure` (square),
 `onDraw`, `render` (see [Moon rendering](#moon-rendering)).
@@ -225,13 +249,16 @@ Verified against published tables (±1 min):
 | 1.3 | App icon |
 | 1.4 | UX/UI redesign: fullscreen, everything on one screen (cards, auto-sizing text), landscape layout; realistic rendered moon; English + German; week range, tomorrow's sunrise, tap-to-allow location |
 | 1.5 | Monospaced font (JetBrains Mono); viridis card titles; landscape clock vertically centred; countdowns under an hour shown as `24 min` |
+| 1.6 | Tap the clock: normal → clock mode → night mode, with burn-in protection; icon in viridis (yellow moon, viridis hour ticks) |
 
 ## Icon
 
 Adaptive launcher icon made only of vector drawables (no PNGs needed, sharp at every size):
 
 - `res/drawable/ic_launcher_background.xml` – deep indigo `#1A1F3A` with faint stars
-- `res/drawable/ic_launcher_foreground.xml` – clock face (`#E8ECF8`) with a golden crescent moon (`#FFC857`) in front
+- `res/drawable/ic_launcher_foreground.xml` – clock face (`#E8ECF8`) with a crescent moon in
+  viridis yellow (`#FDE725`) in front; the four hour ticks use the same viridis steps as the card
+  titles, clockwise from 12: `#1FA088`, `#2FB47C`, `#5EC962`, `#AEDC30`
 - `res/mipmap-anydpi-v26/ic_launcher.xml` – combines both; the launcher applies its own shape mask
 - `docs/img/icon.svg` – same design as SVG; `docs/img/icon.png` rendered with `rsvg-convert -w 512 icon.svg -o icon.png`
 
@@ -240,6 +267,5 @@ All elements stay inside the 66 dp safe zone, so nothing is clipped by circular 
 ## Ideas
 
 - Moonrise / moonset, more accurate moon model (libration, terminator tilt)
-- Keep the screen on (bedside / desk clock mode)
 - Home-screen widget
 - Light theme / theme following the system

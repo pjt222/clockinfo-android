@@ -43,4 +43,9 @@
     <string name="age_seconds">vor %1$d s</string>
     <string name="age_minutes">vor %1$d min</string>
     <string name="age_hours">vor %1$d h</string>
+
+    <string name="clock_mode_on">Uhrmodus: Bildschirm bleibt an. Erneut tippen für den Nachtmodus.</string>
+    <string name="clock_mode_off">Normaler Modus</string>
+    <string name="clock_mode_hint">Uhr. Tippen wechselt zwischen normalem Modus, Uhrmodus und Nachtmodus.</string>
+    <string name="night_mode_on">Nachtmodus: Bildschirm bleibt an, gedimmt. Erneut tippen zum Beenden.</string>
 </resources>

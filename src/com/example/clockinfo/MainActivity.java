@@ -70,6 +70,17 @@ public class MainActivity extends Activity {
     private TextView placeValue, placeSub;
     private MoonView moonView;
     private Typeface mono;   // JetBrains Mono (variable font, SIL OFL 1.1)
+
+    // Display modes, cycled by tapping the clock:
+    //   NORMAL -> CLOCK (screen stays on) -> NIGHT (screen stays on, dimmed) -> NORMAL
+    // CLOCK and NIGHT also shift the layout a little every minute (OLED burn-in protection).
+    private static final int MODE_NORMAL = 0, MODE_CLOCK = 1, MODE_NIGHT = 2;
+    private static final String PREF_DISPLAY_MODE = "display_mode";
+    private static final float NIGHT_BRIGHTNESS = 0.01f;
+    private int displayMode = MODE_NORMAL;
+    private View rootView;
+    private long lastShiftMinute = -1;
+    private final java.util.Random random = new java.util.Random();
     private View locationCard;
 
     private LocationManager lm;
@@ -209,6 +220,14 @@ public class MainActivity extends Activity {
             root.addView(cards, lp);
         }
         setContentView(root);
+        rootView = root;
+
+        // Tap the clock (or date) to toggle clock mode
+        hero.setOnClickListener(v -> setDisplayMode((displayMode + 1) % 3, true));
+        hero.setContentDescription(getString(R.string.clock_mode_hint));
+        android.content.SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        prefs.edit().remove("clock_mode").apply();   // boolean setting of the v1.6 test build
+        setDisplayMode(prefs.getInt(PREF_DISPLAY_MODE, MODE_NORMAL), false);
 
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (!hasLocationPermission()) {
@@ -295,6 +314,47 @@ public class MainActivity extends Activity {
         return tv;
     }
 
+    // -------------------------------------------------------------- clock mode
+
+    private void setDisplayMode(int mode, boolean announce) {
+        if (mode < MODE_NORMAL || mode > MODE_NIGHT) mode = MODE_NORMAL;
+        displayMode = mode;
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putInt(PREF_DISPLAY_MODE, mode).apply();
+
+        if (mode != MODE_NORMAL) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.screenBrightness = mode == MODE_NIGHT ? NIGHT_BRIGHTNESS
+                : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        getWindow().setAttributes(lp);
+
+        if (mode == MODE_NORMAL) {
+            rootView.setTranslationX(0);
+            rootView.setTranslationY(0);
+            lastShiftMinute = -1;
+        }
+        updateClockMode(System.currentTimeMillis());
+
+        if (announce) {
+            int msg = mode == MODE_CLOCK ? R.string.clock_mode_on
+                    : mode == MODE_NIGHT ? R.string.night_mode_on : R.string.clock_mode_off;
+            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Called every second: the once-a-minute burn-in shift in clock and night mode. */
+    private void updateClockMode(long now) {
+        if (displayMode != MODE_NORMAL) {
+            long minute = now / 60000;
+            if (minute != lastShiftMinute) {   // shift the whole layout by up to ±3 dp
+                lastShiftMinute = minute;
+                rootView.setTranslationX(dp(random.nextInt(7) - 3));
+                rootView.setTranslationY(dp(random.nextInt(7) - 3));
+            }
+        }
+    }
+
     /** Applies the monospaced font at the given weight (100–800) via its 'wght' axis. */
     private void font(TextView tv, int weight) {
         tv.setTypeface(mono);
@@ -353,6 +413,7 @@ public class MainActivity extends Activity {
                 String.format(loc, "%.1f", age), String.format(loc, "%.1f", SYNODIC_MONTH)));
 
         updateLocationAndSun(loc);
+        updateClockMode(System.currentTimeMillis());
     }
 
     private void updateLocationAndSun(Locale loc) {
