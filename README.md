@@ -86,7 +86,10 @@ docs/                                        documentation and images (docs/img/
   (Lunar Reconnaissance Orbiter Camera colour map) – public domain.
 - Font: **[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)** – SIL Open Font License 1.1
   ([licenses/JetBrainsMono-OFL.txt](licenses/JetBrainsMono-OFL.txt)).
-- Colours: **viridis** colour map (Stéfan van der Walt & Nathaniel Smith, matplotlib).
+- Colours: **viridis** colour map by Nathaniel J. Smith, Stéfan van der Walt and Eric Firing,
+  created for [matplotlib](https://matplotlib.org) ([BIDS/colormap](https://github.com/BIDS/colormap)) –
+  CC0 / public domain. Values are taken from matplotlib's 256-step table. In R it is available
+  through the [viridis / viridisLite](https://sjmgarnier.github.io/viridis/) packages by Simon Garnier et al.
 
 ## License
 

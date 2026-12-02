@@ -54,10 +54,11 @@ public class MainActivity extends Activity {
     private static final int CARD = Color.rgb(27, 31, 50);
     // Card titles: viridis (colour-blind friendly, perceptually uniform), sampled from
     // t = 0.55 to 1.0 only - the darker half is below 4.5:1 contrast on the dark cards.
-    private static final int VIRIDIS_55 = 0xFF1FA088;  // teal          5.0:1
+    // Exact values from matplotlib's 256-entry viridis table (index = round(t * 255)).
+    private static final int VIRIDIS_55 = 0xFF1E9C89;  // teal          4.8:1
     private static final int VIRIDIS_65 = 0xFF2FB47C;  // blue-green    6.2:1
-    private static final int VIRIDIS_75 = 0xFF5EC962;  // green         7.8:1
-    private static final int VIRIDIS_88 = 0xFFAEDC30;  // yellow-green ~10:1
+    private static final int VIRIDIS_75 = 0xFF5CC863;  // green         7.7:1
+    private static final int VIRIDIS_88 = 0xFFADDC30;  // yellow-green 10.1:1
     private static final int VIRIDIS_100 = 0xFFFDE725; // yellow       12.9:1
     private static final int VALUE = Color.rgb(240, 242, 250);
     private static final int SUB = Color.rgb(170, 178, 205);
